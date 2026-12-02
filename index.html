@@ -1,0 +1,919 @@
+<title>EVOPIX</title>
+<style>
+/* ==========================================================================
+   EVOPIX design system
+   Layout concept: Swiss grid with Japanese restraint. Oversized light-weight
+   headlines, hairline dividers, one modular "pixel" motif that grows from a
+   dot into a full square. Champagne is used only as a marker.
+   Fonts: Helvetica family and Aptos family only (system-installed).
+   ========================================================================== */
+:root {
+  --bg: #F4F0E8;
+  --fg: #171717;
+  --muted: #5f5c56;
+  --line: #d6d0c3;
+  --surface: #ebe6db;
+  --accent: #C8AE82;
+  --accent-ink: #78602f;
+  --on-accent: #171717;
+  --grey: #8D8A84;
+  --font-display: "Helvetica Neue", Helvetica, "Aptos Display", Aptos, Arial, sans-serif;
+  --font-body: "Helvetica Neue", Helvetica, Aptos, Arial, sans-serif;
+  --font-mono: "Aptos Mono", "Helvetica Neue", ui-monospace, Menlo, monospace;
+  --gutter: clamp(1rem, 4vw, 3rem);
+  --s1: 0.5rem; --s2: 1rem; --s3: 1.5rem; --s4: 2.5rem; --s5: 4rem; --s6: clamp(4rem, 9vw, 8rem);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #171717; --fg: #F4F0E8; --muted: #a8a59e; --line: #323232; --surface: #202020;
+    --accent: #C8AE82; --accent-ink: #C8AE82; --on-accent: #171717; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #171717; --fg: #F4F0E8; --muted: #a8a59e; --line: #323232; --surface: #202020;
+  --accent: #C8AE82; --accent-ink: #C8AE82; --on-accent: #171717; color-scheme: dark;
+}
+@media (prefers-reduced-motion: no-preference) { :root { scroll-behavior: smooth; } }
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 1rem; line-height: 1.55;
+  padding-inline: var(--gutter); padding-block: 0;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 88rem; margin-inline: auto; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 300; letter-spacing: -0.035em; line-height: 1; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+.mono, .eyebrow { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.eyebrow { color: var(--muted); }
+.display { font-size: clamp(3.25rem, 11.5vw, 9.75rem); letter-spacing: -0.055em; line-height: 0.88; }
+.display b { font-weight: 700; }
+.h2 { font-size: clamp(2.125rem, 5.4vw, 4.5rem); }
+.h3 { font-size: clamp(1.5rem, 2.6vw, 2.25rem); font-weight: 400; letter-spacing: -0.025em; }
+.lede { font-size: clamp(1.125rem, 1.7vw, 1.4375rem); line-height: 1.4; max-width: 38rem; }
+.copy { max-width: 40rem; color: var(--muted); }
+.skip { position: absolute; left: -999px; top: 0; background: var(--fg); color: var(--bg); padding: 0.75rem 1rem; z-index: 100; }
+.skip:focus { left: var(--gutter); top: 0.5rem; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: 0.75rem; padding: 0.95rem 1.5rem;
+  border: 1px solid var(--fg); background: none; color: var(--fg); text-decoration: none;
+  font-weight: 500; font-size: 0.9375rem; letter-spacing: 0.01em; transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.btn .arr { transition: transform 0.2s; }
+.btn:hover .arr { transform: translateX(4px); }
+.btn.primary { background: var(--fg); color: var(--bg); }
+.btn.primary:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.ghost:hover { background: var(--fg); color: var(--bg); }
+.btn.sm { padding: 0.6rem 1.1rem; font-size: 0.875rem; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+/* Header */
+.hdr { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50; background: var(--bg); border-bottom: 1px solid var(--line); margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
+.hdr-in { max-width: 88rem; margin-inline: auto; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1.5rem; min-height: 4.25rem; }
+.mark { font-family: var(--font-display); font-weight: 700; letter-spacing: 0.22em; font-size: 1.0625rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; }
+.mark::after { content: ""; width: 0.4em; height: 0.4em; background: var(--accent); display: inline-block; }
+.nav { display: flex; gap: clamp(1rem, 2.6vw, 2.25rem); justify-content: center; }
+.nav a { text-decoration: none; font-size: 0.9375rem; padding-block: 0.25rem; border-bottom: 1px solid transparent; }
+.nav a:hover, .nav a[aria-current="page"] { border-bottom-color: var(--fg); }
+.nav .nav-cta { display: none; }
+.menu-btn { display: none; background: none; border: 1px solid var(--fg); padding: 0.5rem 0.9rem; font-size: 0.875rem; }
+@media (max-width: 52rem) {
+  .hdr-in { grid-template-columns: 1fr auto; }
+  .hdr-in > .btn { display: none; }
+  .menu-btn { display: inline-block; }
+  .nav { display: none; position: absolute; left: 0; right: 0; top: 100%; background: var(--bg); border-bottom: 1px solid var(--line); flex-direction: column; gap: 0; padding: 0.5rem var(--gutter) 1.5rem; }
+  .nav.open { display: flex; }
+  .nav a { font-family: var(--font-display); font-size: 1.75rem; font-weight: 300; padding-block: 0.75rem; border-bottom: 1px solid var(--line); }
+  .nav .nav-cta { display: inline-flex; margin-top: 1.25rem; font-family: var(--font-body); font-size: 0.9375rem; padding: 0.95rem 1.5rem; border: 1px solid var(--fg); background: var(--fg); color: var(--bg); justify-content: space-between; }
+}
+
+main { outline: none; }
+section.block { padding-block: var(--s6); border-top: 1px solid var(--line); }
+.sec-head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1rem 1.5rem; margin-bottom: clamp(2rem, 5vw, 4rem); align-items: end; }
+.sec-head > .eyebrow { grid-column: 1 / -1; }
+.sec-head > h2 { grid-column: 1 / span 8; }
+.sec-head > .aside { grid-column: 9 / -1; }
+@media (max-width: 52rem) { .sec-head > h2, .sec-head > .aside { grid-column: 1 / -1; } }
+
+/* Hero */
+.hero { padding-block: clamp(2.5rem, 6vw, 5rem) var(--s5); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2.5rem 1.5rem; align-items: center; }
+.hero-text { grid-column: 1 / span 7; display: grid; gap: 2rem; min-width: 0; }
+.hero-art-wrap { grid-column: 8 / -1; min-width: 0; }
+.hero-art { width: 100%; height: auto; display: block; color: var(--fg); }
+.hero-art .m { transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) { .hero-art .m { animation: breathe 7s ease-in-out infinite; } }
+@keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.8); } }
+.hero-strip { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem 2rem; border-top: 1px solid var(--line); padding-top: 1rem; color: var(--muted); }
+@media (max-width: 52rem) { .hero-text, .hero-art-wrap { grid-column: 1 / -1; } .hero-art-wrap { max-width: 26rem; } }
+
+/* Project grid */
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(2.5rem, 5vw, 4.5rem) 1.5rem; }
+.card { grid-column: span 12; min-width: 0; }
+.card a.card-link { text-decoration: none; display: grid; gap: 1rem; }
+.cover { position: relative; overflow: hidden; background: var(--surface); width: 100%; max-width: 100%; }
+.cover svg, .cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cover img { position: absolute; inset: 0; }
+@media (prefers-reduced-motion: no-preference) { .cover svg { transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); } }
+.card a:hover .cover svg, .card a:focus-visible .cover svg { transform: scale(1.035); }
+.card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; color: var(--muted); }
+.card-meta .num { color: var(--accent-ink); }
+.tag { border: 1px solid var(--line); padding: 0.125rem 0.5rem; font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.card h3 { font-size: clamp(1.625rem, 3vw, 2.5rem); font-weight: 400; letter-spacing: -0.03em; }
+.card p { color: var(--muted); max-width: 32rem; }
+.more { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; display: inline-flex; gap: 0.5rem; }
+.more .arr { transition: transform 0.2s; }
+.card a:hover .more .arr { transform: translateX(6px); }
+.card a:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+@media (min-width: 48rem) {
+  .card { grid-column: var(--start, auto) / span var(--span); }
+  .card.drop { margin-top: clamp(2rem, 7vw, 6rem); }
+}
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .card { grid-column: span 6; margin-top: 0 !important; }
+  .card[data-span="7"], .card[data-span="8"] { grid-column: span 12; }
+}
+.empty { border: 1px dashed var(--line); padding: 3rem 1.5rem; color: var(--muted); grid-column: 1 / -1; }
+
+/* Filters */
+.filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 3rem; }
+.filters button { background: none; border: 1px solid var(--line); padding: 0.5rem 0.9rem; font-size: 0.875rem; }
+.filters button:hover { border-color: var(--fg); }
+.filters button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.filters .ct { font-family: var(--font-mono); font-size: 0.6875rem; opacity: 0.7; margin-left: 0.4rem; }
+
+/* Intro + services preview */
+.intro { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2rem 1.5rem; }
+.intro h2 { grid-column: 1 / span 7; }
+.intro .body { grid-column: 8 / -1; display: grid; gap: 1.25rem; align-content: start; }
+.pills { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+@media (max-width: 52rem) { .intro h2, .intro .body { grid-column: 1 / -1; } }
+
+.rows { border-top: 1px solid var(--fg); }
+.svc-row { display: grid; grid-template-columns: 3rem minmax(0, 1.2fr) minmax(0, 1.4fr) auto; gap: 0.5rem 1.5rem; align-items: baseline; padding-block: 1.25rem; border-bottom: 1px solid var(--line); text-decoration: none; }
+.svc-row .n { color: var(--accent-ink); }
+.svc-row h3 { font-size: clamp(1.375rem, 2.4vw, 2rem); font-weight: 400; }
+.svc-row p { color: var(--muted); font-size: 0.9375rem; }
+.svc-row .arr { transition: transform 0.2s; }
+.svc-row:hover .arr { transform: translateX(6px); }
+.svc-row:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+@media (max-width: 52rem) { .svc-row { grid-template-columns: 2.25rem minmax(0, 1fr); } .svc-row p { grid-column: 2; } .svc-row .arr { display: none; } }
+
+/* Process */
+.process { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem 1.5rem; }
+.stage { position: relative; padding-top: 1.25rem; display: grid; gap: 0.75rem; align-content: start; }
+.stage::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--fg); transform-origin: left; }
+.stage .n { color: var(--accent-ink); }
+.stage h3 { font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 400; }
+.stage p { color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal] { transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  [data-reveal].pre { transform: translateY(18px); }
+  .stage::before { transition: transform 1.1s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .stage.pre::before { transform: scaleX(0); }
+}
+@media (max-width: 62rem) { .process { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 34rem) { .process { grid-template-columns: 1fr; } }
+
+/* CTA block */
+.cta { padding-block: var(--s6); border-top: 1px solid var(--fg); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2rem 1.5rem; }
+.cta h2 { grid-column: 1 / span 8; font-size: clamp(2.5rem, 7.5vw, 6.5rem); letter-spacing: -0.05em; line-height: 0.92; }
+.cta .side { grid-column: 1 / span 6; display: grid; gap: 1.5rem; }
+@media (max-width: 52rem) { .cta h2, .cta .side { grid-column: 1 / -1; } }
+
+/* Page header (inner pages) */
+.page-head { padding-block: clamp(2.5rem, 7vw, 6rem) var(--s5); display: grid; gap: 1.5rem; }
+.page-head h1 { font-size: clamp(3rem, 9vw, 7.5rem); letter-spacing: -0.05em; line-height: 0.9; }
+.back { text-decoration: none; display: inline-flex; gap: 0.5rem; color: var(--muted); }
+.back:hover { color: var(--fg); }
+
+/* Case study */
+.facts { display: flex; flex-wrap: wrap; gap: 1.5rem 3rem; border-top: 1px solid var(--line); padding-top: 1rem; margin-top: 1rem; }
+.facts div { display: grid; gap: 0.25rem; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; font-size: 1rem; }
+.facts { margin-bottom: 0; }
+.cs-row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0.75rem 1.5rem; padding-block: 2rem; border-top: 1px solid var(--line); }
+.cs-row > .eyebrow { grid-column: 1 / span 3; padding-top: 0.35rem; }
+.cs-row > .cs-body { grid-column: 4 / span 7; min-width: 0; }
+.cs-body p { font-size: 1.1875rem; line-height: 1.5; max-width: 40rem; }
+.cs-body ul { margin: 0; padding: 0; list-style: none; columns: 14rem 2; column-gap: 2rem; }
+.cs-body li { padding-block: 0.5rem; border-bottom: 1px solid var(--line); break-inside: avoid; }
+@media (max-width: 52rem) { .cs-row > .eyebrow, .cs-row > .cs-body { grid-column: 1 / -1; } }
+.gal { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.5rem; align-items: start; grid-auto-flow: dense; }
+.gal > figure { margin: 0; grid-column: span 12; min-width: 0; display: grid; gap: 0.5rem; }
+@media (min-width: 48rem) {
+  .gal > figure[data-a="16:9"] { grid-column: span 12; }
+  .gal > figure[data-a="3:2"] { grid-column: span 7; }
+  .gal > figure[data-a="4:5"] { grid-column: span 5; }
+  .gal > figure[data-a="1:1"] { grid-column: span 6; }
+  .gal > figure[data-a="9:16"] { grid-column: span 4; }
+}
+.gal figcaption { color: var(--muted); }
+.ph { position: relative; width: 100%; max-width: 100%; background: var(--surface); display: grid; place-items: center; text-align: center; padding: 1rem; overflow: hidden; }
+.ph::before, .ph::after { content: ""; position: absolute; width: 1.25rem; height: 1.25rem; border: 1px solid var(--grey); }
+.ph::before { top: 0.75rem; left: 0.75rem; border-right: 0; border-bottom: 0; }
+.ph::after { right: 0.75rem; bottom: 0.75rem; border-left: 0; border-top: 0; }
+.ph span { color: var(--muted); display: block; }
+.ph span + span { margin-top: 0.4rem; opacity: 0.8; text-transform: none; letter-spacing: 0.04em; }
+.ph img, .ph video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* Services page */
+.legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; color: var(--muted); }
+.svc { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2rem 1.5rem; padding-block: var(--s5); border-top: 1px solid var(--line); scroll-margin-top: 5.5rem; }
+.svc .vis { grid-column: 1 / span 5; display: grid; gap: 1rem; align-content: start; min-width: 0; }
+.svc .txt { grid-column: 7 / -1; display: grid; gap: 1.5rem; align-content: start; min-width: 0; }
+.svc:nth-of-type(even) .vis { grid-column: 8 / -1; grid-row: 1; }
+.svc:nth-of-type(even) .txt { grid-column: 1 / span 6; grid-row: 1; }
+.svc .num { color: var(--accent-ink); }
+.svc ul { list-style: none; margin: 0; padding: 0; columns: 13rem 2; column-gap: 2rem; }
+.svc li { padding-block: 0.45rem; border-bottom: 1px solid var(--line); break-inside: avoid; font-size: 0.9375rem; }
+.svc li .mode { margin-left: 0.5rem; }
+@media (max-width: 52rem) { .svc .vis, .svc .txt, .svc:nth-of-type(even) .vis, .svc:nth-of-type(even) .txt { grid-column: 1 / -1; grid-row: auto; } .svc .vis { max-width: 30rem; } }
+.mode { font-family: var(--font-mono); font-size: 0.625rem; letter-spacing: 0.1em; text-transform: uppercase; border: 1px solid var(--accent-ink); color: var(--accent-ink); padding: 0.0625rem 0.375rem; white-space: nowrap; }
+.sec-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 1.5rem; }
+.sec-groups h3 { font-size: 1.5rem; font-weight: 400; margin-bottom: 1rem; }
+.sec-groups ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--fg); }
+.sec-groups li { padding-block: 0.75rem; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 0.75rem; align-items: baseline; }
+@media (max-width: 62rem) { .sec-groups { grid-template-columns: 1fr; } }
+
+/* About */
+.about-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2.5rem 1.5rem; }
+.about-grid .photo { grid-column: 1 / span 4; min-width: 0; }
+.about-grid .bio { grid-column: 6 / -1; display: grid; gap: 1.25rem; align-content: start; min-width: 0; }
+@media (max-width: 52rem) { .about-grid .photo, .about-grid .bio { grid-column: 1 / -1; } .about-grid .photo { max-width: 22rem; } }
+.values { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.5rem; }
+.values > div { border-top: 1px solid var(--fg); padding-top: 1rem; display: grid; gap: 0.5rem; align-content: start; }
+.values h3 { font-size: 1.5rem; font-weight: 400; }
+.values p { color: var(--muted); font-size: 0.9375rem; }
+@media (max-width: 70rem) { .values { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 34rem) { .values { grid-template-columns: 1fr; } }
+
+/* Contact + form */
+.contact { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3rem 1.5rem; padding-bottom: var(--s6); }
+.contact .info { grid-column: 1 / span 4; display: grid; gap: 1.75rem; align-content: start; min-width: 0; }
+.contact .formcol { grid-column: 6 / -1; min-width: 0; }
+@media (max-width: 62rem) { .contact .info, .contact .formcol { grid-column: 1 / -1; } }
+.info dl { margin: 0; display: grid; gap: 1.25rem; }
+.info dt { color: var(--muted); margin-bottom: 0.25rem; }
+.info dd { margin: 0; font-size: 1.1875rem; display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: baseline; overflow-wrap: anywhere; }
+.copybtn { background: none; border: 1px solid var(--line); padding: 0.125rem 0.5rem; font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.copybtn:hover { border-color: var(--fg); }
+form { display: grid; gap: 1.5rem; }
+.f2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+@media (max-width: 40rem) { .f2 { grid-template-columns: 1fr; } }
+.fld { display: grid; gap: 0.5rem; min-width: 0; }
+label, legend { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+legend { padding: 0; margin-bottom: 0.75rem; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.opt { text-transform: none; letter-spacing: 0.02em; opacity: 0.8; }
+input[type="text"], input[type="email"], input[type="url"], select, textarea {
+  width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--fg); padding: 0.7rem 0; font-size: 1.0625rem; border-radius: 0; color: var(--fg);
+}
+select option { background: var(--bg); color: var(--fg); }
+textarea { min-height: 8rem; resize: vertical; border: 1px solid var(--fg); padding: 0.75rem; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+[aria-invalid="true"] { border-color: #b3261e !important; }
+:root[data-theme="dark"] [aria-invalid="true"] { border-color: #ff8a80 !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) [aria-invalid="true"] { border-color: #ff8a80 !important; } }
+.err { color: #b3261e; font-size: 0.875rem; min-height: 0; }
+:root[data-theme="dark"] .err { color: #ff8a80; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .err { color: #ff8a80; } }
+.checks { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.checks label { text-transform: none; letter-spacing: 0; font-family: var(--font-body); font-size: 0.9375rem; color: var(--fg); border: 1px solid var(--line); padding: 0.5rem 0.8rem; display: inline-flex; gap: 0.5rem; align-items: center; cursor: pointer; }
+.checks label:hover { border-color: var(--fg); }
+.checks input { accent-color: var(--accent-ink); width: 1rem; height: 1rem; margin: 0; }
+.checks label:has(input:checked) { border-color: var(--fg); background: var(--surface); }
+.summary { border: 1px solid #b3261e; padding: 1rem; display: none; }
+.summary.show { display: block; }
+.summary ul { margin: 0.5rem 0 0; padding-left: 1.25rem; }
+.success { border: 1px solid var(--fg); padding: clamp(1.5rem, 4vw, 2.5rem); display: grid; gap: 1.25rem; }
+.success pre { white-space: pre-wrap; font-family: var(--font-body); background: var(--surface); padding: 1rem; margin: 0; font-size: 0.9375rem; overflow-wrap: anywhere; }
+.note { color: var(--muted); font-size: 0.875rem; max-width: 34rem; }
+.status { font-size: 0.875rem; color: var(--muted); min-height: 1.25rem; }
+
+/* Footer */
+footer { border-top: 1px solid var(--fg); padding-block: 3rem 2.5rem; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2rem 1.5rem; }
+footer .col { min-width: 0; display: grid; gap: 0.5rem; align-content: start; }
+footer .brand { grid-column: 1 / span 5; }
+footer .c2 { grid-column: 7 / span 3; }
+footer .c3 { grid-column: 10 / -1; }
+footer .wm { font-family: var(--font-display); font-weight: 700; letter-spacing: 0.22em; font-size: clamp(2rem, 6vw, 4rem); line-height: 1; }
+footer a { text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+footer .small { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 1rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem 2rem; color: var(--muted); }
+@media (max-width: 52rem) { footer .brand, footer .c2, footer .c3 { grid-column: 1 / -1; } }
+</style>
+
+<a class="skip" href="#main-content">Skip to content</a>
+<div class="wrap">
+  <header class="hdr">
+    <div class="hdr-in">
+      <a class="mark" href="#home" aria-label="EVOPIX, home">EVOPIX</a>
+      <nav class="nav" id="nav" aria-label="Primary">
+        <a href="#work" data-nav="work">Work</a>
+        <a href="#services" data-nav="services">Services</a>
+        <a href="#about" data-nav="about">About</a>
+        <a href="#contact" data-nav="contact">Contact</a>
+        <a class="nav-cta" href="#contact" data-track="cta_start_project">Start a Project <span aria-hidden="true">→</span></a>
+      </nav>
+      <a class="btn primary sm" href="#contact" data-track="cta_start_project">Start a Project <span class="arr" aria-hidden="true">→</span></a>
+      <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    </div>
+  </header>
+  <main id="view" tabindex="-1"></main>
+  <footer id="ftr"></footer>
+</div>
+
+<script>
+/* ==========================================================================
+   1. CONFIG: edit these values first
+   ========================================================================== */
+var CONFIG = {
+  brand: "EVOPIX",
+  siteUrl: "https://evopix.in",
+  email: "founder@evopix.in",
+  phone: "+91 8807711536",
+  whatsappNumber: "918807711536",            // digits only, with country code
+  founder: "Prabhakaran T. S.",
+  founderPhoto: "",                           // e.g. "assets/images/founder.jpg"
+  /* Enquiry form integration point.
+     Leave empty while no backend exists: the form then shows a clear
+     "not sent" state with WhatsApp and email options.
+     To connect: set to your endpoint (Formspree, a serverless function, your CRM
+     webhook). The form POSTs JSON: { name, email, company, website, projectType,
+     services[], budget, timeline, message, contactMethod }. */
+  formEndpoint: "",
+  /* Analytics integration point. Nothing is sent until enabled = true and a
+     provider is configured in your own deployment (see README). */
+  analytics: { enabled: false }
+};
+var MODE = { direct: "Direct", collab: "Collaborative", partner: "Partner-delivered" };
+
+/* ==========================================================================
+   2. CONTENT: projects (edit freely; image paths are optional)
+   cover.src: path to a real image. When empty, the art-directed placeholder shows.
+   type: "Client Work" | "Concept Project" | "Self-Initiated"
+   ========================================================================== */
+var PROJECTS = [
+ { id:"sora-tea-co", n:"01", title:"Sora Tea Co.", cats:["Branding"], label:"Branding", type:"Concept Project",
+   aspect:"3:2", art:"sora", cover:{src:"", alt:"Concept identity for Sora Tea Co.: an open champagne circle on charcoal"},
+   summary:"A premium loose-leaf tea identity built around a single, unfinished circle.",
+   brief:"A self-initiated brief for a fictional loose-leaf tea brand entering the premium gifting market. No real client or product is involved.",
+   challenge:"Premium tea packaging often relies on the same cues: leaves, steam and calligraphic ornament. The identity needed to feel calm and distinctive without borrowing them.",
+   objective:"Create an identity system that looks refined on a shelf, on a website and on a printed card, using very few elements.",
+   insight:"A tea ritual is about pause. A shape that is deliberately left open suggests that pause.",
+   concept:"An open circle drawn as one stroke becomes the mark. A small champagne square sits in the gap and acts as the brand's pixel and its point of emphasis in every application.",
+   development:"The mark is built on a modular grid so it scales from a stamp to a billboard. Typography stays in one family at three weights. Colour is limited to charcoal, ivory and one metallic accent.",
+   deliverables:["Logo and mark system","Colour and type guidelines","Business stationery","Gift card and tag templates","Social profile assets"],
+   gallery:[{a:"16:9",label:"Identity overview"},{a:"4:5",label:"Stationery set"},{a:"1:1",label:"Gift tag"},{a:"3:2",label:"Guidelines spread"}],
+   outcome:"Intended outcome: a flexible identity a small brand could apply consistently with little design support. This is a concept, so no results are claimed." },
+ { id:"lumen-one-launch", n:"02", title:"Lumen One Launch", cats:["Advertising & Campaigns","AI Video & Motion"], label:"Advertising & Campaigns", type:"Concept Project",
+   aspect:"16:9", art:"lumen", cover:{src:"", alt:"Concept key visual for Lumen One: rising bands of light and a pale sun on champagne"},
+   summary:"A three-step launch campaign for a fictional adjustable desk lamp.",
+   brief:"A self-initiated launch campaign for Lumen One, a fictional desk lamp. The product, brand and market are invented for this exercise.",
+   challenge:"Lighting products are usually shown in lifestyle rooms that look the same across brands. The campaign needed one idea that could travel across print, social and short video.",
+   objective:"Define a key visual and a rollout that introduces the product in three steps: teaser, reveal and sustain.",
+   insight:"People rarely notice good light. They notice when it is missing.",
+   concept:"A rising band of light crosses the frame in every asset and reveals the product only at its brightest point. The same gesture drives a still, a short reveal film and a carousel.",
+   development:"Key visual first, then adaptations for 16:9, 4:5 and 9:16. Motion tests would explore the reveal with both AI-assisted generation and conventional animation, and the final cut would be labelled by method.",
+   deliverables:["Campaign key visual","Teaser and reveal storyboard","Print and outdoor adaptations","Social and vertical video formats","Rollout calendar"],
+   gallery:[{a:"16:9",kind:"video",label:"Reveal film"},{a:"9:16",label:"Vertical reveal"},{a:"4:5",label:"Print adaptation"}],
+   outcome:"Intended outcome: a coherent launch story that can be briefed to media specialists and adapted without losing its central idea. This is a concept, so no results are claimed." },
+ { id:"terra-grain-packaging", n:"03", title:"Terra Grain Packaging", cats:["Packaging"], label:"Packaging", type:"Concept Project",
+   aspect:"3:2", art:"terra", cover:{src:"", alt:"Concept packaging for Terra Grain: three cartons with coloured variety panels"},
+   summary:"A modular packaging system for a fictional single-origin grain range.",
+   brief:"A self-initiated packaging system for Terra Grain, a fictional range of grains and pulses sold in cartons and pouches.",
+   challenge:"Six varieties must be told apart quickly in a shop and still feel premium and consistent as a family.",
+   objective:"Design one system covering six SKUs, with clear variant coding and space for regional languages.",
+   insight:"Shoppers choose the variety first and the brand second. After the name, the variant should be the clearest thing on the pack.",
+   concept:"A fixed layout in which each variety owns one coloured panel and a numbered code. The brand stays quiet at the top of every pack.",
+   development:"Dieline-based layouts, panel colour tests in print simulation, and a rule set for adding new SKUs without redesigning the range.",
+   deliverables:["Carton and pouch artwork","SKU colour and code system","Dieline-ready files","Shelf and e-commerce mockups","Variant extension guide"],
+   gallery:[{a:"3:2",label:"Shelf line-up"},{a:"1:1",label:"E-commerce listing"},{a:"4:5",label:"Carton front"},{a:"16:9",label:"Dieline layout"}],
+   outcome:"Intended outcome: a range that is easy to shop, easy to extend and simple to hand to a printer. This is a concept, so no results are claimed." },
+ { id:"daily-ritual-series", n:"04", title:"Daily Ritual Series", cats:["Social Media"], label:"Social Media", type:"Concept Project",
+   aspect:"1:1", art:"ritual", cover:{src:"", alt:"Concept social grid: nine squares in charcoal, ivory, champagne and grey"},
+   summary:"A four-week content series for a fictional wellness brand, designed as a profile-wide calendar.",
+   brief:"A self-initiated content series for Daily Ritual, a fictional wellness brand. The brand, audience and channels are invented.",
+   challenge:"Wellness feeds tend to blend together. The series needed a recognisable rhythm that a small team could keep up.",
+   objective:"Plan and design four weeks of carousels, reels and quote posts built on one template system.",
+   insight:"People return to content that is predictable in form and surprising in detail.",
+   concept:"A nine-square grid in which one tile changes each day, so the profile page itself reads as a calendar.",
+   development:"A template system, a caption voice guide, and a calendar that maps every post to a clear purpose.",
+   deliverables:["Content calendar","Carousel and post templates","Reel storyboards","Caption voice guide","Platform adaptations"],
+   gallery:[{a:"1:1",label:"Carousel cover"},{a:"4:5",label:"Carousel inner page"},{a:"9:16",label:"Reel storyboard"},{a:"1:1",label:"Profile grid"}],
+   outcome:"Intended outcome: a series a small team can produce consistently without starting from a blank page. This is a concept, so no results are claimed." },
+ { id:"fieldnote-app", n:"05", title:"Fieldnote App", cats:["UI/UX & Digital"], label:"UI/UX & Digital", type:"Concept Project",
+   aspect:"4:5", art:"fieldnote", cover:{src:"", alt:"Concept mobile app screen for Fieldnote with a champagne capture button"},
+   summary:"A mobile app concept for capturing and organising field research notes.",
+   brief:"A self-initiated UX concept for Fieldnote, a fictional app for people who collect notes, photos and voice memos on location.",
+   challenge:"Field researchers work in places with weak connectivity and little time to tidy notes as they go.",
+   objective:"Design the core flow from capture to review, plus a small component library.",
+   insight:"Capture should be nearly instant. Organising can wait until later.",
+   concept:"One capture screen, with all sorting deferred to a review queue that appears when the researcher is ready.",
+   development:"User flows, low-fidelity wireframes, an interactive prototype and a component set. Usability testing is a planned next step; none has been run.",
+   deliverables:["User flows","Wireframes","Interactive prototype","Component library","Developer handoff notes"],
+   gallery:[{a:"9:16",label:"Capture screen"},{a:"9:16",label:"Review queue"},{a:"3:2",label:"Flow map"},{a:"1:1",label:"Component sheet"}],
+   outcome:"Intended outcome: a flow that is ready to test with real users. This is a concept, so no results are claimed." },
+ { id:"meridian-corporate-system", n:"06", title:"Meridian Corporate System", cats:["Corporate Communication","Graphic Design"], label:"Corporate Communication", type:"Concept Project",
+   aspect:"3:2", art:"meridian", cover:{src:"", alt:"Concept corporate system: a document grid beside concentric meridian lines"},
+   summary:"One communication system across profile, presentation, report and stationery for a fictional advisory firm.",
+   brief:"A self-initiated communication system for Meridian, a fictional advisory firm. The firm and its content are invented.",
+   challenge:"Advisory firms often communicate through dense documents built from inconsistent templates.",
+   objective:"Build one system that covers the company profile, presentation, annual report and stationery.",
+   insight:"Clarity is a design decision made in the grid, before colour or imagery.",
+   concept:"A twelve-column grid with a fixed meridian line that anchors every page and slide.",
+   development:"Master templates for print and slides, data visualisation rules and a document hierarchy guide.",
+   deliverables:["Company profile","Presentation template","Annual report layout","Infographic style","Stationery"],
+   gallery:[{a:"3:2",label:"Profile spreads"},{a:"16:9",label:"Slide templates"},{a:"4:5",label:"Report cover"},{a:"1:1",label:"Infographic"}],
+   outcome:"Intended outcome: documents that look related and read clearly whoever produces them. This is a concept, so no results are claimed." }
+];
+var FILTERS = ["All Work","Branding","Graphic Design","Advertising & Campaigns","AI Video & Motion","Packaging","Social Media","UI/UX & Digital","Corporate Communication","Photography & Video"];
+
+/* ==========================================================================
+   3. CONTENT: services. mode: direct | collab | partner (edit to match reality)
+   ========================================================================== */
+var SERVICES = [
+ { id:"branding", n:"01", title:"Branding & Brand Identity", ptype:"Branding or rebranding",
+   text:"A brand people recognise starts with a clear position. We shape the strategy, name, mark and rules so every touchpoint feels like the same business.",
+   items:["Brand strategy and positioning","Brand naming and tagline development","Logo design and identity systems","Brand guidelines","Corporate identity","Rebranding","Personal branding","Brand storytelling","Visual identity systems"] },
+ { id:"graphic", n:"02", title:"Graphic Design & Marketing Communication", ptype:"Corporate communication",
+   text:"Print and digital materials that explain your offer clearly and look consistent, from the first brochure to the annual report.",
+   items:["Advertising creatives","Brochures and catalogues","Company profiles","Corporate presentations","Infographics","Marketing collateral","Sales enablement materials","Internal communication","Annual reports","Event collateral","Print and digital design"] },
+ { id:"campaigns", n:"03", title:"Advertising & Campaigns", ptype:"Advertising campaign",
+   text:"One idea, adapted across every channel. We connect the creative concept to the business goal and prepare the assets to roll it out.",
+   items:["Campaign concepts","Campaign key visuals","Product launches","Brand awareness campaigns","Integrated campaign assets","Seasonal campaigns","Campaign adaptations","Creative planning","Marketing communication planning"] },
+ { id:"motion", n:"04", title:"AI Video, Animation & Motion", ptype:"Video or animation",
+   text:"Moving images that explain, launch and attract attention. Fully AI-generated and AI-assisted work is always labelled separately.",
+   items:["AI-generated video","AI-assisted video production","Product launch films","Product reveal videos","Motion graphics","Logo animation","2D animation","Explainer videos","Kinetic typography","Animated advertisements","Video editing and post-production","Color grading and sound design"] },
+ { id:"social", n:"05", title:"Social Media & Content", ptype:"Social media and content",
+   text:"A steady, recognisable presence on the platforms your audience uses, planned in advance and designed as one system.",
+   items:["Social media creatives","Content calendars","Carousels and reels","Content concepts","Copywriting and captions","Short-form video editing","Content series","Platform-specific adaptations","Personal-brand content","Monthly creative content support"] },
+ { id:"packaging", n:"06", title:"Packaging & Product Communication", ptype:"Packaging",
+   text:"Packs and product visuals that are recognised on the shelf and online, with artwork prepared for the printer.",
+   items:["Product packaging","Labels and cartons","Packaging systems","SKU variations","Gift packaging","Product mockups","Packaging artwork","Product launch visuals","E-commerce product graphics","Point-of-sale materials",{t:"Structural engineering and material testing",m:"partner"}] },
+ { id:"uiux", n:"07", title:"UI/UX & Digital Design", ptype:"Website or UI/UX",
+   text:"Websites and apps that are easy to use and consistent from screen to screen, handed over with documentation developers can build from.",
+   items:["Website design","Landing pages","Mobile app UI","UX research","User flows","Wireframes","Prototypes","Design systems","Dashboard design","Responsive interfaces","Usability testing","Developer handoff"] },
+ { id:"photo", n:"08", title:"Photography, Video & Production", ptype:"Multiple services",
+   text:"Authentic images and films for commercial use, planned with storyboards and shot lists and finished with careful retouching.",
+   items:["Product photography","Corporate portraits","Commercial shooting","Brand photography","Corporate films","Event coverage","Interviews and testimonials","Video editing","Retouching","Storyboarding","Art direction","Production coordination",{t:"Drone and large-scale production",m:"partner"}] }
+];
+var SECONDARY = [
+ { g:"Production and events", items:[{t:"Print production and large-format artwork",m:"direct"},{t:"Event and exhibition branding",m:"direct"},{t:"Presentation and pitch deck design",m:"direct"}] },
+ { g:"Digital and growth", items:[{t:"Website development (confirmed delivery capability)",m:"partner"},{t:"SEO and digital marketing",m:"collab"},{t:"Paid media and campaign analytics",m:"partner"},{t:"Email marketing",m:"collab"}] },
+ { g:"Creative extensions", items:[{t:"Localization and multilingual adaptations",m:"collab"},{t:"Creative strategy and art direction",m:"direct"},{t:"E-commerce creative",m:"direct"},{t:"AI-assisted creative workflows",m:"direct"}] }
+];
+var PROCESS = [
+ { n:"01", t:"Discover", d:"Understand the business, audience and objective." },
+ { n:"02", t:"Define", d:"Develop the strategy, concept and creative direction." },
+ { n:"03", t:"Create", d:"Design, produce, refine and deliver the work." },
+ { n:"04", t:"Evolve", d:"Adapt, optimize and support future communication needs." }
+];
+var VALUES = [
+ ["Clarity","Say one thing well before saying many."],
+ ["Curiosity","Ask why the work is needed before deciding how it looks."],
+ ["Precision","Details are where a brand earns trust."],
+ ["Collaboration","Clients know their business. We bring the craft. The best work uses both."],
+ ["Continuous improvement","Every project should leave the next one better."]
+];
+var PROJECT_TYPES = ["New brand","Branding or rebranding","Advertising campaign","Video or animation","Packaging","Social media and content","Website or UI/UX","Corporate communication","Multiple services","Other"];
+var BUDGETS = ["Not sure yet","Under ₹50,000","₹50,000 – ₹1,50,000","₹1,50,000 – ₹5,00,000","Above ₹5,00,000"];
+var TIMELINES = ["Flexible","Within 2 weeks","2 – 4 weeks","1 – 3 months","More than 3 months"];
+
+/* ==========================================================================
+   4. Helpers: analytics hook, escaping, art generators
+   ========================================================================== */
+function track(name, params) {
+  try {
+    if (!CONFIG.analytics.enabled) return;
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push(Object.assign({ event: name }, params || {}));
+  } catch (e) {}
+}
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function waLink(msg) { return "https://wa.me/" + CONFIG.whatsappNumber + "?text=" + encodeURIComponent(msg); }
+var WA_DEFAULT = "Hello EVOPIX, I'd like to discuss a project. Could we talk?";
+function waButton(label, cls) {
+  return '<a class="btn ' + (cls || "ghost") + '" href="' + waLink(WA_DEFAULT) + '" target="_blank" rel="noopener" data-track="whatsapp_click">' + label + ' <span class="arr" aria-hidden="true">↗</span></a>';
+}
+
+var C = { ch: "#171717", iv: "#F4F0E8", cp: "#C8AE82", gr: "#8D8A84" };
+var MONO = "Aptos Mono, Helvetica Neue, monospace";
+var ASP = { "16:9": [1600, 900], "3:2": [1500, 1000], "4:5": [1200, 1500], "1:1": [1200, 1200], "9:16": [900, 1600] };
+function R(x, y, w, h, f, o) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + f + '"' + (o || "") + '/>'; }
+function T(x, y, s, sz, f, anchor, ls) { return '<text x="' + x + '" y="' + y + '" font-family="' + MONO + '" font-size="' + sz + '" fill="' + f + '" text-anchor="' + (anchor || "start") + '" letter-spacing="' + (ls || 0) + '">' + s + '</text>'; }
+function P(pts, f, o) { return '<polygon points="' + pts + '" fill="' + f + '"' + (o || "") + '/>'; }
+
+var ART = {
+  sora: function (W, H) {
+    var m = Math.min(W, H), cx = W / 2, cy = H * 0.48, r = m * 0.26, c = 2 * Math.PI * r, a = 272 * Math.PI / 180;
+    return R(0, 0, W, H, C.ch) +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + C.cp + '" stroke-width="' + m * 0.022 + '" stroke-dasharray="' + c * 0.9 + ' ' + c * 0.1 + '" transform="rotate(-70 ' + cx + ' ' + cy + ')"/>' +
+      R(cx + r * Math.cos(a) - m * 0.016, cy + r * Math.sin(a) - m * 0.016, m * 0.032, m * 0.032, C.cp) +
+      '<line x1="' + W * 0.07 + '" x2="' + W * 0.93 + '" y1="' + H * 0.86 + '" y2="' + H * 0.86 + '" stroke="' + C.iv + '" stroke-opacity="0.25"/>' +
+      T(W * 0.07, H * 0.93, "SORA TEA CO.", m * 0.03, C.iv, "start", m * 0.008) + T(W * 0.93, H * 0.93, "CONCEPT", m * 0.03, C.gr, "end", m * 0.008) +
+      T(W * 0.07, H * 0.1, "IDENTITY", m * 0.026, C.gr, "start", m * 0.008);
+  },
+  lumen: function (W, H) {
+    var m = Math.min(W, H), s = "";
+    for (var i = 0; i < 5; i++) { var h = H * (0.12 + i * 0.1); s += R(0, H - h - i * H * 0.0, W, h, C.ch, ' opacity="' + (0.1 + i * 0.07).toFixed(2) + '"'); }
+    return R(0, 0, W, H, C.cp) + s + '<circle cx="' + W * 0.66 + '" cy="' + H * 0.36 + '" r="' + m * 0.12 + '" fill="' + C.iv + '"/>' +
+      R(W * 0.64, H * 0.36 + m * 0.12, W * 0.04, H * 0.34, C.iv, ' opacity="0.0"') +
+      T(W * 0.05, H * 0.12, "LUMEN ONE", m * 0.042, C.ch, "start", m * 0.01) + T(W * 0.05, H * 0.2, "KEY VISUAL · CONCEPT", m * 0.028, C.ch, "start", m * 0.008);
+  },
+  terra: function (W, H) {
+    var m = Math.min(W, H), s = R(0, 0, W, H, C.iv) + '<line x1="0" x2="' + W + '" y1="' + H * 0.8 + '" y2="' + H * 0.8 + '" stroke="' + C.ch + '" stroke-opacity="0.25"/>';
+    var cols = [C.ch, C.cp, C.gr], hs = [0.52, 0.62, 0.46], names = ["01 OATS", "02 MILLET", "03 LENTIL"];
+    for (var i = 0; i < 3; i++) {
+      var w = W * 0.2, h = H * hs[i], x = W * (0.15 + i * 0.26), y = H * 0.8 - h, d = W * 0.045;
+      s += R(x, y, w, h, cols[i]) + P(x + "," + y + " " + (x + d) + "," + (y - d * 0.6) + " " + (x + w + d) + "," + (y - d * 0.6) + " " + (x + w) + "," + y, "#fff", ' opacity="0.28"') +
+        P((x + w) + "," + y + " " + (x + w + d) + "," + (y - d * 0.6) + " " + (x + w + d) + "," + (y + h - d * 0.6) + " " + (x + w) + "," + (y + h), "#000", ' opacity="0.22"') +
+        R(x + w * 0.12, y + h * 0.58, w * 0.76, h * 0.26, C.iv) + T(x + w / 2, y + h * 0.58 + h * 0.15, names[i], m * 0.024, C.ch, "middle", m * 0.004) +
+        T(x + w / 2, y + h * 0.14, "TERRA", m * 0.03, i === 0 ? C.iv : C.ch, "middle", m * 0.01);
+    }
+    return s + T(W * 0.07, H * 0.93, "TERRA GRAIN · PACKAGING SYSTEM · CONCEPT", m * 0.024, C.ch, "start", m * 0.006);
+  },
+  ritual: function (W, H) {
+    var m = Math.min(W, H), cell = m * 0.235, g = m * 0.03, x0 = (W - 3 * cell - 2 * g) / 2, y0 = (H - 3 * cell - 2 * g) / 2, s = R(0, 0, W, H, C.ch);
+    var fills = [C.cp, C.iv, C.gr, C.iv, "none", C.cp, C.gr, C.cp, C.iv];
+    for (var i = 0; i < 9; i++) {
+      var x = x0 + (i % 3) * (cell + g), y = y0 + Math.floor(i / 3) * (cell + g);
+      s += fills[i] === "none" ? '<rect x="' + x + '" y="' + y + '" width="' + cell + '" height="' + cell + '" fill="none" stroke="' + C.iv + '" stroke-width="2"/>' + T(x + cell / 2, y + cell / 2 + m * 0.012, "TODAY", m * 0.03, C.iv, "middle", m * 0.008) : R(x, y, cell, cell, fills[i]);
+    }
+    return s + T(W * 0.07, H * 0.07, "DAILY RITUAL · CONCEPT", m * 0.024, C.gr, "start", m * 0.008);
+  },
+  fieldnote: function (W, H) {
+    var ph = H * 0.8, pw = ph * 0.5, x = (W - pw) / 2, y = (H - ph) / 2, i0 = pw * 0.04, s = R(0, 0, W, H, C.iv);
+    s += R(x, y, pw, ph, C.ch, ' rx="' + pw * 0.09 + '"') + R(x + i0, y + i0, pw - 2 * i0, ph - 2 * i0, C.iv, ' rx="' + pw * 0.07 + '"');
+    s += T(x + pw * 0.1, y + ph * 0.09, "FIELDNOTE", pw * 0.06, C.ch, "start", pw * 0.01);
+    for (var i = 0; i < 3; i++) { s += R(x + pw * 0.1, y + ph * (0.16 + i * 0.11), pw * 0.8, ph * 0.08, C.ch, ' opacity="0.1"') + R(x + pw * 0.1, y + ph * (0.16 + i * 0.11), pw * 0.025, ph * 0.08, i === 0 ? C.cp : C.gr); }
+    s += '<circle cx="' + W / 2 + '" cy="' + (y + ph * 0.84) + '" r="' + pw * 0.13 + '" fill="' + C.cp + '"/>' + '<circle cx="' + W / 2 + '" cy="' + (y + ph * 0.84) + '" r="' + pw * 0.05 + '" fill="' + C.ch + '"/>';
+    return s;
+  },
+  meridian: function (W, H) {
+    var m = Math.min(W, H), cx = W * 0.7, cy = H * 0.5, s = R(0, 0, W, H, C.ch);
+    for (var i = 1; i <= 5; i++) s += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + m * 0.07 * i + '" ry="' + m * 0.4 + '" fill="none" stroke="' + C.gr + '" stroke-opacity="0.7" stroke-width="2"/>';
+    s += '<line x1="' + cx + '" x2="' + cx + '" y1="0" y2="' + H + '" stroke="' + C.cp + '" stroke-width="3"/>';
+    for (var j = 0; j < 7; j++) s += '<line x1="' + (W * 0.06 + j * W * 0.05) + '" x2="' + (W * 0.06 + j * W * 0.05) + '" y1="' + H * 0.1 + '" y2="' + H * 0.9 + '" stroke="' + C.iv + '" stroke-opacity="0.1"/>';
+    s += R(W * 0.06, H * 0.2, W * 0.3, H * 0.035, C.iv) + R(W * 0.06, H * 0.3, W * 0.2, H * 0.015, C.gr) + R(W * 0.06, H * 0.35, W * 0.25, H * 0.015, C.gr) + R(W * 0.06, H * 0.4, W * 0.18, H * 0.015, C.gr);
+    return s + T(W * 0.06, H * 0.93, "MERIDIAN · CORPORATE SYSTEM · CONCEPT", m * 0.026, C.iv, "start", m * 0.007);
+  }
+};
+function art(key, asp, alt) {
+  var d = ASP[asp] || ASP["3:2"], W = d[0], H = d[1];
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + esc(alt || "") + '">' + ART[key](W, H) + '</svg>';
+}
+function motif(i) {
+  var seeds = [0xA5C3, 0x6B1E, 0xD2A9, 0x3C5A, 0x9E47, 0x52D1, 0xB60C, 0x7A93], bits = seeds[i % 8], s = R(0, 0, 1500, 1000, C.ch), cell = 150, gap = 24, x0 = (1500 - 4 * cell - 3 * gap) / 2, y0 = (1000 - 4 * cell - 3 * gap) / 2;
+  for (var k = 0; k < 16; k++) {
+    var on = (bits >> k) & 1, x = x0 + (k % 4) * (cell + gap), y = y0 + Math.floor(k / 4) * (cell + gap);
+    s += on ? R(x, y, cell, cell, k === (i * 5 + 3) % 16 ? C.cp : C.iv) : R(x + cell * 0.4, y + cell * 0.4, cell * 0.2, cell * 0.2, C.gr);
+  }
+  return '<svg viewBox="0 0 1500 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Abstract modular pattern for this service">' + s + '</svg>';
+}
+function cssAspect(a) { return a.replace(":", " / "); }
+
+/* ==========================================================================
+   5. View builders
+   ========================================================================== */
+function projectCard(p, idx) {
+  var spans = [7, 5, 4, 4, 4, 8], k = idx % 6, span = spans[k];
+  var cover = '<div class="cover" style="aspect-ratio:' + cssAspect(p.aspect) + '">' + art(p.art, p.aspect, p.cover.alt) +
+    (p.cover.src ? '<img src="' + esc(p.cover.src) + '" alt="' + esc(p.cover.alt) + '" loading="lazy" decoding="async">' : "") + '</div>';
+  return '<article class="card' + (k === 1 ? " drop" : "") + '" data-span="' + span + '" style="--span:' + span + (k === 5 ? ";--start:5" : "") + '" data-reveal>' +
+    '<a class="card-link" href="#case-' + p.id + '" data-track="project_click" data-pid="' + p.id + '">' + cover +
+    '<div class="card-meta"><span class="mono num">' + p.n + '</span><span class="mono">' + esc(p.label) + '</span><span class="tag">' + esc(p.type) + '</span></div>' +
+    '<h3>' + esc(p.title) + '</h3><p>' + esc(p.summary) + '</p><span class="more">View case study <span class="arr" aria-hidden="true">→</span></span></a></article>';
+}
+function heroArt() {
+  var s = '<svg class="hero-art" viewBox="0 0 600 600" role="img" aria-label="A grid of squares that grow from small dots at the top left to full squares at the bottom right, with one square in champagne">';
+  for (var g = 0; g <= 6; g++) {
+    s += '<line x1="' + g * 100 + '" x2="' + g * 100 + '" y1="0" y2="600" stroke="var(--line)"/><line y1="' + g * 100 + '" y2="' + g * 100 + '" x1="0" x2="600" stroke="var(--line)"/>';
+  }
+  for (var i = 0; i < 6; i++) for (var j = 0; j < 6; j++) {
+    var t = (i + j) / 10, sz = 8 + 84 * t, x = i * 100 + 50 - sz / 2, y = j * 100 + 50 - sz / 2, hl = (i === 4 && j === 3);
+    s += '<rect class="m" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + sz.toFixed(1) + '" height="' + sz.toFixed(1) + '" fill="' + (hl ? "var(--accent)" : "var(--fg)") + '" style="animation-delay:' + ((i + j) * 0.22).toFixed(2) + 's"/>';
+  }
+  return s + '</svg>';
+}
+function cta(headline, copy) {
+  return '<section class="cta" aria-labelledby="cta-h"><h2 id="cta-h">' + headline + '</h2><div class="side"><p class="lede">' + copy + '</p><div class="btn-row">' +
+    '<a class="btn primary" href="#contact" data-track="cta_start_project">Start a Project <span class="arr" aria-hidden="true">→</span></a>' + waButton("Talk to Us on WhatsApp") + '</div></div></section>';
+}
+function secHead(eyebrow, h, aside) {
+  return '<div class="sec-head"><p class="eyebrow">' + eyebrow + '</p><h2 class="h2">' + h + '</h2>' + (aside ? '<div class="aside">' + aside + '</div>' : "") + '</div>';
+}
+
+function viewHome() {
+  var svc = SERVICES.map(function (s) {
+    return '<a class="svc-row" href="#svc-' + s.id + '" data-reveal><span class="mono n">' + s.n + '</span><h3>' + esc(s.title) + '</h3><p>' + esc(s.items.slice(0, 3).map(function (x) { return x.t || x; }).join(", ")) + '</p><span class="arr" aria-hidden="true">→</span></a>';
+  }).join("");
+  var proc = PROCESS.map(function (p) {
+    return '<div class="stage" data-reveal><span class="mono n">' + p.n + '</span><h3>' + p.t + '</h3><p>' + p.d + '</p></div>';
+  }).join("");
+  return '<section class="hero" aria-labelledby="hero-h"><div class="hero-text"><p class="eyebrow">Independent Creative Agency</p>' +
+    '<h1 class="display" id="hero-h">Your Vision. <b>Evolved.</b></h1>' +
+    '<p class="lede">Branding, design and creative communication that help businesses turn ideas into meaningful brand experiences.</p>' +
+    '<div class="btn-row"><a class="btn primary" href="#contact" data-track="cta_discuss_project">Discuss Your Project <span class="arr" aria-hidden="true">→</span></a>' +
+    '<a class="btn ghost" href="#work" data-track="cta_explore_work">Explore Our Work <span class="arr" aria-hidden="true">→</span></a></div></div>' +
+    '<div class="hero-art-wrap">' + heroArt() + '</div>' +
+    '<div class="hero-strip mono"><span>Ideas into impact</span><span>Branding · Design · Campaigns · Motion · Packaging · Digital</span><span>evopix.in</span></div></section>' +
+    '<section class="block" id="selected" aria-labelledby="sw-h">' +
+    '<div class="sec-head"><p class="eyebrow">Selected work · 06</p><h2 class="h2" id="sw-h">Selected work</h2><div class="aside"><p class="copy">Six self-initiated concept projects that show how we think. Each is labelled as a concept. Real client work will be added here as it is published.</p></div></div>' +
+    '<div class="grid">' + PROJECTS.map(projectCard).join("") + '</div>' +
+    '<p style="margin-top:3rem"><a class="btn ghost" href="#work" data-track="cta_all_work">See all work <span class="arr" aria-hidden="true">→</span></a></p></section>' +
+    '<section class="block" aria-labelledby="intro-h"><div class="intro"><div style="grid-column:1/-1"><p class="eyebrow">Brand introduction</p></div><h2 class="h2" id="intro-h">Creative thinking. Purposeful execution.</h2>' +
+    '<div class="body"><p class="lede">EVOPIX connects brand identity, visual communication, advertising and digital creativity through one consistent creative approach.</p>' +
+    '<p class="copy">A logo, a campaign and a product page should feel like they came from the same mind. We start with the business objective, find the idea that serves it, and build it with care so it works in every format.</p>' +
+    '<div class="pills"><span class="tag">Identity</span><span class="tag">Communication</span><span class="tag">Advertising</span><span class="tag">Digital</span></div></div></div></section>' +
+    '<section class="block" aria-labelledby="sv-h">' + secHead("Services · 08", '<span id="sv-h">What we do</span>', '<p class="copy">Eight primary service areas, each with its own deliverables.</p>') +
+    '<div class="rows">' + svc + '</div><p style="margin-top:2.5rem"><a class="btn ghost" href="#services" data-track="cta_all_services">All services and deliverables <span class="arr" aria-hidden="true">→</span></a></p></section>' +
+    '<section class="block" aria-labelledby="pr-h">' + secHead("Process", '<span id="pr-h">From first question to ongoing support</span>') + '<div class="process">' + proc + '</div></section>' +
+    cta("Have an idea worth building?", "Tell us what you're working on. Let's explore how EVOPIX can help.");
+}
+
+var filter = "All Work";
+function filteredProjects() { return PROJECTS.filter(function (p) { return filter === "All Work" || p.cats.indexOf(filter) > -1; }); }
+function countFor(f) { return PROJECTS.filter(function (p) { return f === "All Work" || p.cats.indexOf(f) > -1; }).length; }
+function gridHtml() {
+  var list = filteredProjects();
+  return list.length ? list.map(projectCard).join("") : '<div class="empty"><p class="h3">No projects in this category yet.</p><p class="copy" style="margin-top:0.75rem">New work is added here as it is published. Try another filter or see all work.</p></div>';
+}
+function viewWork() {
+  var f = FILTERS.map(function (x) { return '<button type="button" data-filter="' + esc(x) + '" aria-pressed="' + (x === filter) + '">' + esc(x) + '<span class="ct">' + countFor(x) + '</span></button>'; }).join("");
+  return '<section class="page-head"><p class="eyebrow">Work</p><h1>Selected projects</h1><p class="lede">An editorial look at how EVOPIX approaches branding, campaigns, packaging, content and digital design. Every project below is labelled by type.</p></section>' +
+    '<div class="filters" role="group" aria-label="Filter projects by category" id="filters">' + f + '</div>' +
+    '<div class="grid" id="pgrid" aria-live="polite">' + gridHtml() + '</div><div style="height:var(--s6)"></div>' + cta("Have an idea worth building?", "Tell us what you're working on. Let's explore how EVOPIX can help.");
+}
+
+function galleryItem(p, g, i) {
+  var label = esc(g.label), a = g.a;
+  var inner;
+  if (g.src && g.kind === "video") inner = '<video src="' + esc(g.src) + '" controls preload="metadata"' + (g.poster ? ' poster="' + esc(g.poster) + '"' : "") + '></video>';
+  else if (g.src) inner = '<img src="' + esc(g.src) + '" alt="' + esc(g.alt || (p.title + ": " + g.label)) + '" loading="lazy" decoding="async">';
+  else inner = '<span class="mono">' + (g.kind === "video" ? "Video" : "Image") + ' placeholder</span><span class="mono">' + a + ' · assets/images/' + p.id + '-0' + (i + 1) + '.jpg</span>';
+  return '<figure data-a="' + a + '"><div class="ph" style="aspect-ratio:' + cssAspect(a) + '" ' + (g.src ? "" : 'role="img" aria-label="' + esc(p.title + " gallery placeholder: " + g.label) + '"') + '>' + inner + '</div><figcaption class="mono">' + String(i + 1).padStart(2, "0") + ' · ' + label + '</figcaption></figure>';
+}
+function viewCase(p) {
+  var rel = PROJECTS.filter(function (x) { return x.id !== p.id; }).sort(function (a, b) {
+    var sa = a.cats.filter(function (c) { return p.cats.indexOf(c) > -1; }).length, sb = b.cats.filter(function (c) { return p.cats.indexOf(c) > -1; }).length;
+    return sb - sa;
+  }).slice(0, 2);
+  function row(label, body) { return '<div class="cs-row"><p class="eyebrow">' + label + '</p><div class="cs-body">' + body + '</div></div>'; }
+  return '<section class="page-head"><a class="back mono" href="#work">← All work</a><p class="eyebrow">Case study ' + p.n + '</p><h1>' + esc(p.title) + '</h1><p class="lede">' + esc(p.summary) + '</p>' +
+    '<dl class="facts"><div><dt class="mono">Category</dt><dd>' + esc(p.cats.join(" · ")) + '</dd></div><div><dt class="mono">Project type</dt><dd>' + esc(p.type) + '</dd></div><div><dt class="mono">Format</dt><dd>' + p.aspect + ' cover</dd></div></dl></section>' +
+    '<div class="cover" style="aspect-ratio:' + cssAspect(p.aspect) + ';max-height:80vh">' + art(p.art, p.aspect, p.cover.alt) + (p.cover.src ? '<img src="' + esc(p.cover.src) + '" alt="' + esc(p.cover.alt) + '" decoding="async">' : "") + '</div>' +
+    '<div style="margin-top:var(--s5)">' + row("Brief and challenge", "<p>" + esc(p.brief) + "</p><p style='margin-top:1rem;color:var(--muted)'>" + esc(p.challenge) + "</p>") +
+    row("Objective", "<p>" + esc(p.objective) + "</p>") + row("Creative insight", "<p>" + esc(p.insight) + "</p>") +
+    row("Concept and art direction", "<p>" + esc(p.concept) + "</p>") + row("Design development", "<p>" + esc(p.development) + "</p>") +
+    row("Final deliverables", "<ul>" + p.deliverables.map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul>") + '</div>' +
+    '<section class="block" aria-labelledby="gal-h"><p class="eyebrow" id="gal-h" style="margin-bottom:2rem">Project gallery</p><div class="gal">' + p.gallery.map(function (g, i) { return galleryItem(p, g, i); }).join("") + '</div></section>' +
+    '<div class="cs-row" style="border-top:1px solid var(--fg)"><p class="eyebrow">Outcome</p><div class="cs-body"><p>' + esc(p.outcome) + '</p></div></div>' +
+    '<section class="block" aria-labelledby="rel-h"><p class="eyebrow" id="rel-h" style="margin-bottom:2rem">Related projects</p><div class="grid">' + rel.map(function (r, i) { return projectCard(r, i === 0 ? 3 : 4); }).join("") + '</div></section>' +
+    '<section class="cta"><h2>Want something like this?</h2><div class="side"><p class="lede">Tell us about your project and we will respond with the right next step.</p><div class="btn-row"><a class="btn primary" href="#contact" data-track="cta_enquire_project" data-ptype="' + esc(p.cats[0]) + '">Start a Project <span class="arr" aria-hidden="true">→</span></a>' + waButton("Talk to Us on WhatsApp") + '</div></div></section>';
+}
+
+function viewServices() {
+  var legend = '<div class="legend mono"><span>Delivery:</span><span>Direct = by EVOPIX</span><span>Collaborative = with specialists</span><span>Partner-delivered = by a partner</span></div>';
+  var blocks = SERVICES.map(function (s, i) {
+    return '<article class="svc" id="svc-' + s.id + '"><div class="vis"><div class="cover" style="aspect-ratio:3 / 2">' + motif(i) + '</div><p class="mono num">' + s.n + ' / 08</p></div>' +
+      '<div class="txt"><h2 class="h2" style="font-size:clamp(1.875rem,4vw,3.25rem)">' + esc(s.title) + '</h2><p class="lede">' + esc(s.text) + '</p>' +
+      '<div><p class="eyebrow" style="margin-bottom:0.75rem">Deliverables</p><ul>' + s.items.map(function (it) {
+        var t = it.t || it, m = it.m; return '<li>' + esc(t) + (m && m !== "direct" ? ' <span class="mode">' + MODE[m] + '</span>' : "") + '</li>';
+      }).join("") + '</ul></div>' +
+      '<div class="btn-row"><a class="btn primary" href="#contact" data-track="cta_service_enquiry" data-service="' + esc(s.title) + '" data-ptype="' + esc(s.ptype) + '">Discuss ' + esc(s.title.split(" & ")[0].split(",")[0]) + ' <span class="arr" aria-hidden="true">→</span></a></div></div></article>';
+  }).join("");
+  var sec = SECONDARY.map(function (g) {
+    return '<div><h3>' + esc(g.g) + '</h3><ul>' + g.items.map(function (x) { return '<li><span>' + esc(x.t) + '</span><span class="mode">' + MODE[x.m] + '</span></li>'; }).join("") + '</ul></div>';
+  }).join("");
+  return '<section class="page-head"><p class="eyebrow">Services</p><h1>What we do</h1><p class="lede">Eight primary service areas, followed by additional capabilities. Where a specialist capability is not handled by EVOPIX alone, it is labelled.</p>' + legend + '</section>' +
+    blocks + '<section class="block" aria-labelledby="more-h">' + secHead("Additional capabilities", '<span id="more-h">Around the core</span>', '<p class="copy">Available as part of a project or on their own. Delivery labels are shown on each line.</p>') + '<div class="sec-groups">' + sec + '</div></section>' +
+    cta("Not sure which service you need?", "Describe the problem and we will suggest the right combination.");
+}
+
+function viewAbout() {
+  var photo = CONFIG.founderPhoto ? '<div class="ph" style="aspect-ratio:4 / 5"><img src="' + esc(CONFIG.founderPhoto) + '" alt="' + esc(CONFIG.founder) + ', founder of EVOPIX" decoding="async"></div>' :
+    '<div class="ph" style="aspect-ratio:4 / 5" role="img" aria-label="Placeholder for a photograph of ' + esc(CONFIG.founder) + '"><span class="mono">Founder photograph</span><span class="mono">4:5 · assets/images/founder.jpg</span></div>';
+  var vals = VALUES.map(function (v) { return '<div data-reveal><h3>' + v[0] + '</h3><p>' + v[1] + '</p></div>'; }).join("");
+  var proc = PROCESS.map(function (p) { return '<div class="stage" data-reveal><span class="mono n">' + p.n + '</span><h3>' + p.t + '</h3><p>' + p.d + '</p></div>'; }).join("");
+  return '<section class="page-head"><p class="eyebrow">About</p><h1>A founder-led creative agency.</h1><p class="lede">EVOPIX is an independent studio for branding, design and creative communication.</p></section>' +
+    '<section class="block" aria-labelledby="nm-h"><div class="intro"><div style="grid-column:1/-1"><p class="eyebrow">The name</p></div><h2 class="h2" id="nm-h">EVO + PIX</h2>' +
+    '<div class="body"><p class="lede">EVO is evolution. Brands, products and audiences keep changing, and communication has to change with them.</p><p class="copy">PIX is the pixel, the smallest unit of an image. It is a reminder that quality is decided in the details. Together they describe the approach: careful details that help a brand grow.</p></div></div></section>' +
+    '<section class="block" aria-labelledby="fd-h"><div class="about-grid"><div class="photo">' + photo + '</div><div class="bio"><p class="eyebrow">Founder</p><h2 class="h2" id="fd-h">' + esc(CONFIG.founder) + '</h2><p class="mono" style="color:var(--accent-ink)">Founder, EVOPIX</p>' +
+    '<p class="lede">Prabhakaran T. S. founded EVOPIX to give businesses a creative partner that thinks about the whole brand, not one deliverable at a time.</p><p class="copy">He leads the creative direction and is the first point of contact for every project. Add a longer biography here when you are ready.</p></div></div></section>' +
+    '<section class="block" aria-labelledby="ap-h">' + secHead("Approach", '<span id="ap-h">Most communication problems are clarity problems</span>', '<p class="copy">We start by asking what the business needs, who it has to reach and what should change afterwards. The design follows from those answers.</p>') + '<div class="process">' + proc + '</div></section>' +
+    '<section class="block" aria-labelledby="vl-h">' + secHead("Values", '<span id="vl-h">How we work</span>') + '<div class="values">' + vals + '</div></section>' +
+    cta("Have an idea worth building?", "Tell us what you're working on. Let's explore how EVOPIX can help.");
+}
+
+var prefill = { type: "", services: [] };
+var lastData = null;
+function copyRow(label, text, link) {
+  return '<div><dt class="mono">' + label + '</dt><dd><span>' + (link ? '<a href="' + link + '">' + esc(text) + '</a>' : esc(text)) + '</span><button class="copybtn" type="button" data-copy="' + esc(text) + '">Copy</button></dd></div>';
+}
+function viewContact() {
+  var types = '<option value="">Select a project type</option>' + PROJECT_TYPES.map(function (t) { return '<option' + (t === prefill.type ? " selected" : "") + '>' + esc(t) + '</option>'; }).join("");
+  var svc = SERVICES.map(function (s, i) { return '<label for="svc' + i + '"><input type="checkbox" id="svc' + i + '" name="services" value="' + esc(s.title) + '"' + (prefill.services.indexOf(s.title) > -1 ? " checked" : "") + '>' + esc(s.title) + '</label>'; }).join("");
+  var bud = '<option value="">Prefer not to say</option>' + BUDGETS.map(function (b) { return '<option>' + esc(b) + '</option>'; }).join("");
+  var tl = '<option value="">Prefer not to say</option>' + TIMELINES.map(function (b) { return '<option>' + esc(b) + '</option>'; }).join("");
+  return '<section class="page-head"><p class="eyebrow">Contact</p><h1>Start a project</h1><p class="lede">Tell us what you are working on. A short description is enough to begin.</p></section>' +
+    '<div class="contact"><aside class="info" aria-label="Contact details"><dl>' + copyRow("Email", CONFIG.email, "mailto:" + CONFIG.email) + copyRow("Phone / WhatsApp", CONFIG.phone, "tel:" + CONFIG.phone.replace(/\s/g, "")) + copyRow("Website", "evopix.in", "") + '</dl>' +
+    '<div class="btn-row">' + waButton("Message on WhatsApp", "primary") + '</div><p class="status" id="copyStatus" role="status"></p>' +
+    '<p class="note">' + esc(CONFIG.founder) + ', Founder. Email and phone links may not open an app on every device, so the details are shown above to copy.</p></aside>' +
+    '<div class="formcol" id="formcol">' + formHtml(types, svc, bud, tl) + '</div></div>';
+}
+function formHtml(types, svc, bud, tl) {
+  return '<form id="enq" novalidate aria-labelledby="form-h"><h2 class="h3" id="form-h">Project enquiry</h2>' +
+    '<div class="summary" id="summary" role="alert" tabindex="-1"></div>' +
+    '<div class="f2"><div class="fld"><label for="f-name">Name</label><input type="text" id="f-name" name="name" autocomplete="name" aria-describedby="e-name"><p class="err" id="e-name"></p></div>' +
+    '<div class="fld"><label for="f-email">Business email</label><input type="email" id="f-email" name="email" autocomplete="email" aria-describedby="e-email"><p class="err" id="e-email"></p></div></div>' +
+    '<div class="f2"><div class="fld"><label for="f-company">Company or brand</label><input type="text" id="f-company" name="company" autocomplete="organization" aria-describedby="e-company"><p class="err" id="e-company"></p></div>' +
+    '<div class="fld"><label for="f-web">Website <span class="opt">(optional)</span></label><input type="url" id="f-web" name="website" placeholder="example.com" aria-describedby="e-web"><p class="err" id="e-web"></p></div></div>' +
+    '<div class="fld"><label for="f-type">Type of project</label><select id="f-type" name="projectType" aria-describedby="e-type">' + types + '</select><p class="err" id="e-type"></p></div>' +
+    '<fieldset aria-describedby="e-svc"><legend>Services required</legend><div class="checks">' + svc + '</div><p class="err" id="e-svc"></p></fieldset>' +
+    '<div class="f2"><div class="fld"><label for="f-budget">Estimated budget <span class="opt">(optional)</span></label><select id="f-budget" name="budget">' + bud + '</select></div>' +
+    '<div class="fld"><label for="f-time">Expected timeline <span class="opt">(optional)</span></label><select id="f-time" name="timeline">' + tl + '</select></div></div>' +
+    '<div class="fld"><label for="f-msg">Project description</label><textarea id="f-msg" name="message" aria-describedby="e-msg"></textarea><p class="err" id="e-msg"></p></div>' +
+    '<fieldset aria-describedby="e-contact"><legend>Preferred contact method</legend><div class="checks">' +
+    ["Email", "Phone call", "WhatsApp"].map(function (m, i) { return '<label for="cm' + i + '"><input type="radio" id="cm' + i + '" name="contactMethod" value="' + m + '"' + (i === 0 ? " checked" : "") + '>' + m + '</label>'; }).join("") +
+    '</div><p class="err" id="e-contact"></p></fieldset>' +
+    '<div class="btn-row"><button class="btn primary" type="submit">Send enquiry <span class="arr" aria-hidden="true">→</span></button></div>' +
+    '<p class="note">' + (CONFIG.formEndpoint ? "Your details are sent to EVOPIX to respond to your enquiry." : "This form is not connected to a sending service yet. After you submit, you will get a ready-to-send message for WhatsApp or email.") + '</p></form>';
+}
+function readForm(form) {
+  var fd = new FormData(form);
+  return { name: (fd.get("name") || "").trim(), email: (fd.get("email") || "").trim(), company: (fd.get("company") || "").trim(), website: (fd.get("website") || "").trim(),
+    projectType: fd.get("projectType") || "", services: fd.getAll("services"), budget: fd.get("budget") || "", timeline: fd.get("timeline") || "", message: (fd.get("message") || "").trim(), contactMethod: fd.get("contactMethod") || "" };
+}
+function validate(d) {
+  var e = {};
+  if (!d.name) e.name = "Enter your name.";
+  if (!d.email) e.email = "Enter your business email.";
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) e.email = "Enter a valid email address, such as name@company.com.";
+  if (!d.company) e.company = "Enter your company or brand name.";
+  if (d.website && !/^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(\/.*)?$/i.test(d.website)) e.web = "Enter a valid website address, such as example.com.";
+  if (!d.projectType) e.type = "Choose the type of project.";
+  if (!d.services.length) e.svc = "Choose at least one service.";
+  if (!d.message) e.msg = "Describe your project in a few sentences.";
+  else if (d.message.length < 20) e.msg = "Add a little more detail, at least 20 characters.";
+  if (!d.contactMethod) e.contact = "Choose how you would like us to reach you.";
+  return e;
+}
+var FIELD_IDS = { name: "f-name", email: "f-email", company: "f-company", web: "f-web", type: "f-type", svc: "svc0", msg: "f-msg", contact: "cm0" };
+function enquiryText(d) {
+  return "Hello EVOPIX, I'd like to discuss a project.\n\nName: " + d.name + "\nBusiness email: " + d.email + "\nCompany or brand: " + d.company + (d.website ? "\nWebsite: " + d.website : "") +
+    "\nProject type: " + d.projectType + "\nServices: " + d.services.join(", ") + (d.budget ? "\nBudget: " + d.budget : "") + (d.timeline ? "\nTimeline: " + d.timeline : "") +
+    "\nPreferred contact: " + d.contactMethod + "\n\nProject description:\n" + d.message;
+}
+function showSuccess(d, sent) {
+  var txt = enquiryText(d), col = document.getElementById("formcol");
+  col.innerHTML = '<div class="success" role="status" tabindex="-1" id="succ"><h2 class="h3">' + (sent ? "Enquiry sent" : "Your enquiry is ready") + '</h2>' +
+    (sent ? '<p>Thank you, ' + esc(d.name) + '. We will reply using your preferred contact method.</p>' :
+      '<p><b>Nothing has been sent yet.</b> This site has no sending service connected. Use one of the options below to send your enquiry now.</p>') +
+    '<pre>' + esc(txt) + '</pre><div class="btn-row">' +
+    (sent ? "" : '<a class="btn primary" href="' + waLink(txt) + '" target="_blank" rel="noopener" data-track="whatsapp_click">Send on WhatsApp <span class="arr" aria-hidden="true">↗</span></a>' +
+      '<button class="btn ghost" type="button" data-copy-text="1">Copy message for email</button>') +
+    '<button class="btn ghost" type="button" id="editEnq">Edit enquiry</button></div>' +
+    (sent ? "" : '<p class="note">Email: ' + esc(CONFIG.email) + '. Paste the copied message into your email app.</p>') + '<p class="status" id="copyStatus2" role="status"></p></div>';
+  lastData = d; lastText = txt;
+  var s = document.getElementById("succ"); if (s) s.focus();
+  track("form_submit", { sent: sent });
+}
+var lastText = "";
+function submitForm(form) {
+  var d = readForm(form), errs = validate(d), keys = Object.keys(errs), sum = document.getElementById("summary");
+  Object.keys(FIELD_IDS).forEach(function (k) {
+    var p = document.getElementById("e-" + k), el = document.getElementById(FIELD_IDS[k]);
+    if (p) p.textContent = errs[k] || "";
+    if (el && k !== "svc" && k !== "contact") { if (errs[k]) el.setAttribute("aria-invalid", "true"); else el.removeAttribute("aria-invalid"); }
+  });
+  if (keys.length) {
+    sum.innerHTML = "<b>Please fix " + keys.length + (keys.length === 1 ? " field" : " fields") + " before sending:</b><ul>" + keys.map(function (k) { return '<li>' + esc(errs[k]) + '</li>'; }).join("") + "</ul>";
+    sum.classList.add("show"); sum.focus();
+    var first = document.getElementById(FIELD_IDS[keys[0]]); if (first) first.scrollIntoView({ block: "center", behavior: "auto" });
+    return;
+  }
+  sum.classList.remove("show");
+  if (CONFIG.formEndpoint) {
+    var btn = form.querySelector('button[type="submit"]'); btn.disabled = true;
+    fetch(CONFIG.formEndpoint, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(d) })
+      .then(function (r) { if (!r.ok) throw new Error("bad status"); showSuccess(d, true); })
+      .catch(function () { btn.disabled = false; sum.innerHTML = "<b>The enquiry could not be sent.</b> Check your connection and try again, or use WhatsApp or email instead."; sum.classList.add("show"); sum.focus(); });
+  } else showSuccess(d, false);
+}
+
+function view404() {
+  return '<section class="page-head"><p class="eyebrow">404</p><h1>This page does not exist.</h1><p class="lede">The link may be old or mistyped. Try one of these instead.</p><div class="btn-row"><a class="btn primary" href="#home">Go home <span class="arr" aria-hidden="true">→</span></a><a class="btn ghost" href="#work">See our work</a></div></section>';
+}
+
+function footerHtml() {
+  return '<div class="col brand"><div class="wm">EVOPIX</div><p class="lede" style="margin-top:1rem">Your Vision. Evolved.</p><p class="mono" style="color:var(--muted)">Ideas into impact</p></div>' +
+    '<nav class="col c2" aria-label="Footer"><p class="eyebrow">Explore</p><a href="#work">Work</a><a href="#services">Services</a><a href="#about">About</a><a href="#contact">Contact</a></nav>' +
+    '<div class="col c3"><p class="eyebrow">Contact</p><span>' + esc(CONFIG.email) + '</span><span>' + esc(CONFIG.phone) + '</span><span>evopix.in</span><a href="' + waLink(WA_DEFAULT) + '" target="_blank" rel="noopener" data-track="whatsapp_click">WhatsApp ↗</a></div>' +
+    '<div class="small mono"><span>© <span id="yr"></span> EVOPIX. Founder: ' + esc(CONFIG.founder) + '</span><span>Sample projects are concept work, not client commissions.</span></div>';
+}
+
+/* ==========================================================================
+   6. Router, metadata, interactions
+   ========================================================================== */
+var META = {
+  home: ["EVOPIX | Independent Creative Agency for Branding, Design and Campaigns", "EVOPIX is an independent creative agency offering branding, graphic design, advertising creative, packaging, video and motion, social content and UI/UX design."],
+  work: ["Work | EVOPIX", "Selected branding, campaign, packaging, social media, UI/UX and corporate communication projects by EVOPIX, each labelled by project type."],
+  services: ["Services | Branding, Design, Video and Digital | EVOPIX", "Eight service areas: branding, marketing communication, advertising campaigns, video and motion, social content, packaging, UI/UX and photography."],
+  about: ["About | EVOPIX Creative Agency", "EVOPIX is a founder-led creative agency led by Prabhakaran T. S. Learn about the name, the approach and the values behind the work."],
+  contact: ["Start a Project | Contact EVOPIX", "Tell EVOPIX about your branding, design, video or digital project. Email founder@evopix.in or message on WhatsApp."],
+  "404": ["Page not found | EVOPIX", "This page does not exist."]
+};
+function setMeta(key, title, desc, hash) {
+  var m = META[key] || [title, desc]; document.title = title || m[0];
+  function tag(sel, make, attr, val) { var el = document.head.querySelector(sel); if (!el) { el = document.createElement(make); document.head.appendChild(el); } for (var k in attr) el.setAttribute(k, attr[k]); return el; }
+  var d = desc || m[1];
+  tag('meta[name="description"]', "meta", { name: "description", content: d });
+  tag('meta[property="og:title"]', "meta", { property: "og:title", content: document.title });
+  tag('meta[property="og:description"]', "meta", { property: "og:description", content: d });
+  tag('meta[property="og:type"]', "meta", { property: "og:type", content: "website" });
+  tag('meta[property="og:url"]', "meta", { property: "og:url", content: CONFIG.siteUrl + "/" + (hash && hash !== "home" ? "#" + hash : "") });
+  tag('link[rel="canonical"]', "link", { rel: "canonical", href: CONFIG.siteUrl + "/" });
+  tag('link[rel="icon"]', "link", { rel: "icon", href: "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="#171717"/><rect x="8" y="8" width="16" height="16" fill="#C8AE82"/></svg>') });
+}
+
+var view = document.getElementById("view"), lastHash = null, io = null;
+function route(force) {
+  var h = (location.hash || "").replace(/^#/, "") || "home";
+  if (!force && h === lastHash) return;
+  lastHash = h;
+  var key = h, html = "", anchor = null, meta = null, p;
+  if (h === "home") html = viewHome();
+  else if (h === "work") html = viewWork();
+  else if (h === "services") html = viewServices();
+  else if (h.indexOf("svc-") === 0 && SERVICES.some(function (s) { return "svc-" + s.id === h; })) { key = "services"; html = viewServices(); anchor = h; }
+  else if (h === "about") html = viewAbout();
+  else if (h === "contact") html = viewContact();
+  else if (h.indexOf("case-") === 0 && (p = PROJECTS.filter(function (x) { return "case-" + x.id === h; })[0])) { key = "case"; html = viewCase(p); meta = [p.title + " | Case Study | EVOPIX", p.summary + " " + p.type + " by EVOPIX."]; track("project_view", { project: p.id }); }
+  else { key = "404"; html = view404(); }
+  view.innerHTML = html;
+  setMeta(key, meta && meta[0], meta && meta[1], h);
+  document.querySelectorAll("#nav a[data-nav]").forEach(function (a) {
+    var on = a.dataset.nav === (key === "case" ? "work" : key); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+  closeMenu();
+  if (anchor) { var el = document.getElementById(anchor); if (el) el.scrollIntoView({ block: "start", behavior: "auto" }); } else window.scrollTo(0, 0);
+  if (!anchor) { try { view.focus({ preventScroll: true }); } catch (e) {} }
+  observeReveal();
+}
+function observeReveal() {
+  if (io) io.disconnect();
+  if (!("IntersectionObserver" in window)) return;
+  io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.remove("pre"); io.unobserve(e.target); } }); }, { rootMargin: "0px 0px -8% 0px" });
+  document.querySelectorAll("[data-reveal]").forEach(function (el) {
+    if (el.getBoundingClientRect().top > window.innerHeight) { el.classList.add("pre"); io.observe(el); }
+  });
+}
+function navigate(h) { try { location.hash = h; } catch (e) {} route(true); }
+function closeMenu() { var n = document.getElementById("nav"), b = document.getElementById("menuBtn"); n.classList.remove("open"); b.setAttribute("aria-expanded", "false"); b.textContent = "Menu"; }
+function copyText(text, statusId) {
+  var st = document.getElementById(statusId);
+  function fail() { if (st) st.textContent = "Copy was blocked on this device. Select the text and copy it manually."; }
+  try { navigator.clipboard.writeText(text).then(function () { if (st) st.textContent = "Copied."; }, fail); } catch (e) { fail(); }
+}
+
+document.addEventListener("click", function (e) {
+  var t = e.target.closest("a, button");
+  if (!t) return;
+  if (t.dataset.track) track(t.dataset.track, { label: (t.textContent || "").trim().slice(0, 40), project: t.dataset.pid });
+  if (t.dataset.service) { prefill.services = [t.dataset.service]; }
+  if (t.dataset.ptype) { prefill.type = t.dataset.ptype; if (!t.dataset.service) prefill.services = []; }
+  if (t.dataset.filter) { filter = t.dataset.filter; document.querySelectorAll("#filters button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.filter === filter)); }); document.getElementById("pgrid").innerHTML = gridHtml(); observeReveal(); track("filter_used", { filter: filter }); return; }
+  if (t.dataset.copy) { copyText(t.dataset.copy, "copyStatus"); return; }
+  if (t.dataset.copyText) { copyText(lastText, "copyStatus2"); return; }
+  if (t.id === "editEnq") { document.getElementById("formcol").innerHTML = formHtml(
+      '<option value="">Select a project type</option>' + PROJECT_TYPES.map(function (x) { return '<option' + (x === lastData.projectType ? " selected" : "") + '>' + esc(x) + '</option>'; }).join(""),
+      SERVICES.map(function (s, i) { return '<label for="svc' + i + '"><input type="checkbox" id="svc' + i + '" name="services" value="' + esc(s.title) + '"' + (lastData.services.indexOf(s.title) > -1 ? " checked" : "") + '>' + esc(s.title) + '</label>'; }).join(""),
+      '<option value="">Prefer not to say</option>' + BUDGETS.map(function (x) { return '<option' + (x === lastData.budget ? " selected" : "") + '>' + esc(x) + '</option>'; }).join(""),
+      '<option value="">Prefer not to say</option>' + TIMELINES.map(function (x) { return '<option' + (x === lastData.timeline ? " selected" : "") + '>' + esc(x) + '</option>'; }).join(""));
+    var f = document.getElementById("enq"); f.name.value = lastData.name; f.email.value = lastData.email; f.company.value = lastData.company; f.website.value = lastData.website; f.message.value = lastData.message;
+    [].forEach.call(f.querySelectorAll('input[name="contactMethod"]'), function (r) { r.checked = r.value === lastData.contactMethod; }); return; }
+  if (t.id === "menuBtn") { var n = document.getElementById("nav"), open = !n.classList.contains("open"); n.classList.toggle("open", open); t.setAttribute("aria-expanded", String(open)); t.textContent = open ? "Close" : "Menu"; return; }
+  if (t.tagName === "A") {
+    var href = t.getAttribute("href") || "";
+    if (href === "#main-content") { e.preventDefault(); view.focus(); return; }
+    if (href.charAt(0) === "#" && href.length > 1) { e.preventDefault(); navigate(href.slice(1)); }
+  }
+});
+document.addEventListener("submit", function (e) { if (e.target.id === "enq") { e.preventDefault(); submitForm(e.target); } });
+window.addEventListener("hashchange", function () { route(false); });
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMenu(); });
+
+document.getElementById("ftr").innerHTML = footerHtml();
+document.getElementById("yr").textContent = new Date().getFullYear();
+try { var utm = new URLSearchParams(location.search).get("utm_source"); if (utm) track("campaign_visit", { source: utm }); } catch (e) {}
+route(true);
+</script>
